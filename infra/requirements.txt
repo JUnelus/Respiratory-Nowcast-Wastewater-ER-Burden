@@ -1,0 +1,7 @@
+# light + pinned, nothing Airflow already provides
+pytrends
+fastapi
+uvicorn
+dbt-core
+dbt-postgres
+great-expectations

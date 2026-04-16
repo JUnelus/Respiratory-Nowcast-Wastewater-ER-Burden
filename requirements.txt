@@ -1,0 +1,12 @@
+pytrends
+fastapi
+uvicorn
+psycopg2-binary
+SQLAlchemy
+pandas
+python-dotenv
+requests
+pydantic
+apache-airflow
+dbt-postgres
+great-expectations

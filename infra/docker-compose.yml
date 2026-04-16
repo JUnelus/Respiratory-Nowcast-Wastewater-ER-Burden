@@ -1,0 +1,70 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: nowcast
+      POSTGRES_PASSWORD: nowcast
+      POSTGRES_DB: nowcast
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  airflow:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    container_name: airflow_app
+    restart: always
+    depends_on:
+      - postgres
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://nowcast:nowcast@postgres:5432/nowcast
+      AIRFLOW__CORE__FERNET_KEY: ""
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      POSTGRES_USER: nowcast
+      POSTGRES_PASSWORD: nowcast
+      POSTGRES_DB: nowcast
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+    volumes:
+      - ../airflow_dags:/opt/airflow/dags
+      - ../dbt:/opt/dbt
+      - ../expectations:/opt/expectations
+      - ../api:/opt/api
+    ports:
+      - "8080:8080"
+    command: >
+      bash -c "airflow webserver & airflow scheduler"
+
+  airflow-init:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    depends_on:
+      - postgres
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://nowcast:nowcast@postgres:5432/nowcast
+    command: >
+      bash -c "airflow db upgrade &&
+               airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com"
+
+  api:
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    container_name: fastapi
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:

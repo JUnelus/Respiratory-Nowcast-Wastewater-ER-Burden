@@ -1,0 +1,13 @@
+respiratory_nowcast:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'localhost') }}"
+      user: "{{ env_var('POSTGRES_USER', 'nowcast') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD', 'nowcast') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | int }}"
+      dbname: "{{ env_var('POSTGRES_DB', 'nowcast') }}"
+      schema: mart
+      threads: 4
+
